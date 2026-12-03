@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.6.0",
+  "contract_version": "3.7.0",
   "ops": [
     {
       "description": "Silence alert dispatch for a duration (two-phase).",
@@ -6648,8 +6648,21 @@
             "title": "App",
             "type": "string"
           },
+          "live_ports": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "default": {},
+            "title": "Live Ports",
+            "type": "object"
+          },
           "pool_id": {
             "title": "Pool Id",
+            "type": "string"
+          },
+          "public_url": {
+            "default": "",
+            "title": "Public Url",
             "type": "string"
           },
           "target_id": {
