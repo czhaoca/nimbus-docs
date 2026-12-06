@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.7.0",
+  "contract_version": "3.8.0",
   "ops": [
     {
       "description": "Silence alert dispatch for a duration (two-phase).",
@@ -5014,6 +5014,41 @@
         "native"
       ],
       "tier": 1
+    },
+    {
+      "description": "Start a Woodpecker pipeline for a repo on a branch (default main). The dry-run resolves the repo and starts nothing. The scoped gateway restricts triggers to main, so another branch previews and is then refused.",
+      "display_name": "Trigger CI pipeline",
+      "id": "ci.trigger",
+      "params_schema": {
+        "additionalProperties": false,
+        "description": "owner/name and a branch, nothing else: an unknown field (variables) is refused.\n\nNeither half of the name may be a dot segment (``.`` or ``..``): the name goes\ninto a URL path, and a client or proxy that normalises it would reach another route.",
+        "properties": {
+          "branch": {
+            "default": "main",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_./-]+$",
+            "title": "Branch",
+            "type": "string"
+          },
+          "repo": {
+            "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*|\\.[A-Za-z0-9_-][A-Za-z0-9_.-]*|\\.\\.[A-Za-z0-9_.-]+)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*|\\.[A-Za-z0-9_-][A-Za-z0-9_.-]*|\\.\\.[A-Za-z0-9_.-]+)$",
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo"
+        ],
+        "title": "CiTriggerParams",
+        "type": "object"
+      },
+      "required_role": "operator",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 2
     },
     {
       "description": "List enrolled WARP devices (cloudflare device list).",

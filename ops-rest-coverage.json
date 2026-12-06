@@ -138,6 +138,7 @@
   "ci.pipelines",
   "ci.register-crons",
   "ci.status",
+  "ci.trigger",
   "cloudflare.device.list",
   "cloudflare.device.posture.create",
   "cloudflare.device.posture.list",
