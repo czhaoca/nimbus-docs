@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.8.0",
+  "contract_version": "3.9.0",
   "ops": [
     {
       "description": "Silence alert dispatch for a duration (two-phase).",
@@ -9733,7 +9733,119 @@
       "tier": 2
     },
     {
-      "description": "Assert the governed Woodpecker cron surface against EXPECTED_CRONS; stalled or red entries surface as alerts (#356).",
+      "description": "The other repositories' crons the staleness monitor watches (settings row ci_cron_watches); state is ok, unset, empty or invalid (#402).",
+      "display_name": "Watched CI crons",
+      "id": "monitoring.ci-cron-watches.list",
+      "params_schema": {
+        "description": "Empty params for no-argument operations.",
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "required_role": "viewer",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 1
+    },
+    {
+      "description": "Replace the watched-cron list. Two-phase only: a one-step call is refused. The dry-run validates and normalizes the entries and shows what would be added, removed or changed; nothing is stored before the confirm. An empty list switches watching off and the monitor then raises its ci-cron-watches alert (#402).",
+      "display_name": "Set watched CI crons",
+      "id": "monitoring.ci-cron-watches.set",
+      "params_schema": {
+        "$defs": {
+          "CiCronWatchEntry": {
+            "additionalProperties": false,
+            "description": "One watched cron: owner/name, the cron's name and the values it must keep.",
+            "properties": {
+              "branch": {
+                "default": "main",
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Branch",
+                "type": "string"
+              },
+              "channel_env": {
+                "default": "DISCORD_CI_WEBHOOK",
+                "description": "NAME of the env var holding the Discord webhook (DISCORD_*WEBHOOK)",
+                "maxLength": 64,
+                "title": "Channel Env",
+                "type": "string"
+              },
+              "max_age_hours": {
+                "default": 26,
+                "description": "alert when no run on the branch is newer",
+                "maximum": 720,
+                "minimum": 1,
+                "title": "Max Age Hours",
+                "type": "integer"
+              },
+              "name": {
+                "description": "the Woodpecker cron's name",
+                "maxLength": 63,
+                "minLength": 1,
+                "title": "Name",
+                "type": "string"
+              },
+              "repo": {
+                "description": "owner/name; neither half may be a dot segment or an IPv4 address",
+                "maxLength": 201,
+                "minLength": 3,
+                "title": "Repo",
+                "type": "string"
+              },
+              "schedule": {
+                "description": "5 fields, or @daily etc.",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Schedule",
+                "type": "string"
+              },
+              "timezone": {
+                "default": "UTC",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Timezone",
+                "type": "string"
+              }
+            },
+            "required": [
+              "repo",
+              "name",
+              "schedule"
+            ],
+            "title": "CiCronWatchEntry",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The whole list: a set replaces it. An unknown field anywhere is refused.",
+        "properties": {
+          "watches": {
+            "items": {
+              "$ref": "#/$defs/CiCronWatchEntry"
+            },
+            "maxItems": 32,
+            "title": "Watches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "watches"
+        ],
+        "title": "CiCronWatchesSetParams",
+        "type": "object"
+      },
+      "required_role": "operator",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 2
+    },
+    {
+      "description": "Assert the governed Woodpecker cron surface against EXPECTED_CRONS; stalled or red entries surface as alerts (#356). With the name of a repository in the watched-cron list, checks that repository's watched entries instead (#402).",
       "display_name": "CI cron staleness",
       "id": "monitoring.ci-crons",
       "params_schema": {

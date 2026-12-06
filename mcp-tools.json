@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.8.0",
+  "contract_version": "3.9.0",
   "schema_version": 1,
   "tools": [
     {
@@ -1974,6 +1974,24 @@
       "kind": "confirm",
       "name": "monitoring_check_confirm",
       "op_id": "monitoring.check",
+      "tier": 2
+    },
+    {
+      "kind": "execute",
+      "name": "monitoring_ci-cron-watches_list",
+      "op_id": "monitoring.ci-cron-watches.list",
+      "tier": 1
+    },
+    {
+      "kind": "dryrun",
+      "name": "monitoring_ci-cron-watches_set",
+      "op_id": "monitoring.ci-cron-watches.set",
+      "tier": 2
+    },
+    {
+      "kind": "confirm",
+      "name": "monitoring_ci-cron-watches_set_confirm",
+      "op_id": "monitoring.ci-cron-watches.set",
       "tier": 2
     },
     {

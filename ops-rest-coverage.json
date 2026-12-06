@@ -264,6 +264,8 @@
   "init.profile-list",
   "init.render",
   "monitoring.check",
+  "monitoring.ci-cron-watches.list",
+  "monitoring.ci-cron-watches.set",
   "monitoring.ci-crons",
   "monitoring.dashboard",
   "monitoring.history",
