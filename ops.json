@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.9.0",
+  "contract_version": "3.10.0",
   "ops": [
     {
       "description": "Silence alert dispatch for a duration (two-phase).",
@@ -4931,6 +4931,210 @@
           "repo"
         ],
         "title": "CiPipelinesParams",
+        "type": "object"
+      },
+      "required_role": "viewer",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 1
+    },
+    {
+      "description": "One pool and its agent as the scoped gateway serves it (id, name, capacity, last_contact, version, no_schedule), with the pool's revision for ci.pools.set. agent_probe is ok, refused, unreachable or skipped; a failed read is reported there, never as an error, and it is skipped unless the woodpecker slot's scoped endpoint is live. A gateway whose version cannot be read is unreachable and is not asked for its agents (server_version: null). A version that is not a release shape, or holds an address, is not returned. agent is null unless exactly one row carries the pool's agent name (agent_matches) on a first page that is not full (agent_page_full: neither absence nor uniqueness is proven). An unknown pool answers found: false and revision: absent (#523).",
+      "display_name": "Describe a CI agent pool",
+      "id": "ci.pools.describe",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "the pool's name",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "probe": {
+            "default": true,
+            "description": "false: the store only, no gateway read",
+            "title": "Probe",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CiPoolDescribeParams",
+        "type": "object"
+      },
+      "required_role": "viewer",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 1
+    },
+    {
+      "description": "Every CI agent pool with its repositories, and watched_repos: the sorted union of all pool repositories, which the gateway stager stages. state is ok, or empty when no pool holds a repository (#523).",
+      "display_name": "CI agent pools",
+      "id": "ci.pools.list",
+      "params_schema": {
+        "description": "Empty params for no-argument operations.",
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "required_role": "viewer",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 1
+    },
+    {
+      "description": "Create or update one pool and replace its repositories. Two-phase only: a one-step call is refused. expected_revision is the pool's revision from ci.pools.describe (absent for a new pool). A dry run naming another revision than the stored one is refused (409) with the stored revision in its message and leaves nothing to confirm. Otherwise the dry run shows added, removed and changed repositories, a repository already in another isolated pool (conflicts) and the total after the write (at most 32 across all pools); the confirm refuses a spec the dry run flagged and a pool that changed after the dry run. Nothing is written to the environment registry (#523).",
+      "display_name": "Set a CI agent pool",
+      "id": "ci.pools.set",
+      "params_schema": {
+        "$defs": {
+          "CiPoolRepoEntry": {
+            "additionalProperties": false,
+            "description": "One repository of a pool. The name rule is the watched list's and the\ngateway's, and an owner holds no dot; both are checked by the store's parser\n(the pattern needs a look-ahead, which the schema's regex engine does not have).",
+            "properties": {
+              "repo": {
+                "description": "owner/name; the owner holds no dot (never a host name), and the name is not a dot segment or an IPv4 address and holds no consecutive dots",
+                "maxLength": 201,
+                "minLength": 3,
+                "title": "Repo",
+                "type": "string"
+              },
+              "watch_crons": {
+                "default": true,
+                "description": "whether the repository's crons belong in the watch list",
+                "title": "Watch Crons",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "repo"
+            ],
+            "title": "CiPoolRepoEntry",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One pool, whole: a set replaces its repositories. An unknown field is refused.",
+        "properties": {
+          "agent_name": {
+            "default": "",
+            "description": "the agent's registered name",
+            "pattern": "^[A-Za-z0-9_-]{0,63}$",
+            "title": "Agent Name",
+            "type": "string"
+          },
+          "expected_revision": {
+            "description": "the pool's revision as ci.pools.describe reports it, or absent for a pool that does not exist; a dry run naming another revision than the stored one is refused",
+            "pattern": "^(?:absent|[0-9a-f]{16})$",
+            "title": "Expected Revision",
+            "type": "string"
+          },
+          "kind": {
+            "description": "isolated: a repository may be in one isolated pool only",
+            "enum": [
+              "shared",
+              "isolated"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "description": "the agent's pool label value",
+            "pattern": "^[A-Za-z0-9_-]{0,64}$",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_workflows": {
+            "default": 1,
+            "maximum": 16,
+            "minimum": 1,
+            "title": "Max Workflows",
+            "type": "integer"
+          },
+          "name": {
+            "description": "the pool's name",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "repos": {
+            "items": {
+              "$ref": "#/$defs/CiPoolRepoEntry"
+            },
+            "maxItems": 32,
+            "title": "Repos",
+            "type": "array"
+          },
+          "target_id": {
+            "default": "",
+            "description": "the pool guest's id in the target inventory",
+            "maxLength": 64,
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "repos",
+          "expected_revision"
+        ],
+        "title": "CiPoolSetParams",
+        "type": "object"
+      },
+      "required_role": "operator",
+      "tags": [
+        "cli",
+        "native"
+      ],
+      "tier": 2
+    },
+    {
+      "description": "The ordered steps that put a repository on a CI agent pool, each with a status (done, missing, drifted, unknown, owner_only), the source that answered (engine, gateway, owner_only) and a short fixed detail code. mode repoint adds the server re-point steps. Read-only: it writes nothing and never infers an owner_only step; unknown means a read failed or was not made (the gateway is read only through the woodpecker slot's scoped endpoint). repo is returned as the pool store spells it. ready is true when every engine and gateway step is done (#523).",
+      "display_name": "CI project onboarding plan",
+      "id": "ci.projects.plan",
+      "params_schema": {
+        "additionalProperties": false,
+        "description": "A repository, optionally a pool, and which checklist. An unknown field is refused.",
+        "properties": {
+          "mode": {
+            "default": "onboard",
+            "description": "repoint adds the server re-point steps (#394)",
+            "enum": [
+              "onboard",
+              "repoint"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "pool": {
+            "default": "",
+            "description": "a pool name; blank: the pool that holds the repository, isolated first",
+            "pattern": "^(?:[a-z0-9][a-z0-9-]{0,62})?$",
+            "title": "Pool",
+            "type": "string"
+          },
+          "repo": {
+            "description": "owner/name; the owner holds no dot (never a host name), and the name is not a dot segment or an IPv4 address and holds no consecutive dots",
+            "maxLength": 201,
+            "minLength": 3,
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo"
+        ],
+        "title": "CiProjectsPlanParams",
         "type": "object"
       },
       "required_role": "viewer",

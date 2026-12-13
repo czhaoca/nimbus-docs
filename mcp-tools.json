@@ -1,5 +1,5 @@
 {
-  "contract_version": "3.9.0",
+  "contract_version": "3.10.0",
   "schema_version": 1,
   "tools": [
     {
@@ -984,6 +984,36 @@
       "kind": "execute",
       "name": "ci_pipelines",
       "op_id": "ci.pipelines",
+      "tier": 1
+    },
+    {
+      "kind": "execute",
+      "name": "ci_pools_describe",
+      "op_id": "ci.pools.describe",
+      "tier": 1
+    },
+    {
+      "kind": "execute",
+      "name": "ci_pools_list",
+      "op_id": "ci.pools.list",
+      "tier": 1
+    },
+    {
+      "kind": "dryrun",
+      "name": "ci_pools_set",
+      "op_id": "ci.pools.set",
+      "tier": 2
+    },
+    {
+      "kind": "confirm",
+      "name": "ci_pools_set_confirm",
+      "op_id": "ci.pools.set",
+      "tier": 2
+    },
+    {
+      "kind": "execute",
+      "name": "ci_projects_plan",
+      "op_id": "ci.projects.plan",
       "tier": 1
     },
     {
